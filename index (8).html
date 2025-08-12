@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Facebook Shop Clone</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; background: #f0f2f5;}
+    header, nav, footer {background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.04);}
+    header {display: flex; align-items: center; justify-content: space-between; padding: 10px 24px;}
+    nav {padding: 10px 24px; display: flex; gap: 16px;}
+    .container {display: flex; margin: 16px auto; max-width: 1200px;}
+    .sidebar {width: 240px; background: #fff; padding: 16px; border-radius: 8px; margin-right: 16px;}
+    .main {flex: 1; background: #fff; padding: 16px; border-radius: 8px;}
+    .product-grid {display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;}
+    .product {border: 1px solid #eee; border-radius: 8px; padding: 12px; background: #fafbfc;}
+    .product img {width: 100%; border-radius: 8px;}
+    .cart-badge {background: #e53935; color: #fff; border-radius: 50%; padding: 4px 8px; font-size: 12px; vertical-align: super;}
+    .profile, .notification {margin-left: 14px; cursor: pointer;}
+    .chatbot {position: fixed; bottom: 24px; right: 24px; z-index: 1000;}
+    .chatbot-box {width: 320px; height: 400px; background: #fff; border-radius: 12px; border: 1px solid #ddd; box-shadow: 0 2px 8px rgba(0,0,0,0.10); display: none;}
+    .show {display: block;}
+    footer {padding: 18px 24px; margin-top: 30px; text-align: center;}
+    @media (max-width: 900px) {.container{flex-direction:column;} .sidebar{width:100%; margin:0 0 16px 0;}}
+    @media (max-width: 600px) {.main, .sidebar{padding:8px;}}
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div style="display:flex;align-items:center;gap:12px;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/1/1b/Facebook_icon.svg" alt="logo" width="36">
+      <h2>Facebook Shop</h2>
+    </div>
+    <nav>
+      <a href="#">หน้าแรก</a>
+      <a href="#">ร้านค้า</a>
+      <a href="#">โปรโมชั่น</a>
+      <a href="#">ข่าว/โพสต์</a>
+      <a href="#">เกี่ยวกับเรา</a>
+      <a href="#">ติดต่อเรา</a>
+      <span class="profile" title="โปรไฟล์ผู้ใช้">👤</span>
+      <span class="notification" title="แจ้งเตือน">🔔<span id="notif-count" class="cart-badge">2</span></span>
+      <span style="position:relative; cursor:pointer;" onclick="toggleCart()">
+        🛒 <span id="cart-count" class="cart-badge">0</span>
+      </span>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- Sidebar: เมนู + หมวดหมู่สินค้า -->
+    <aside class="sidebar">
+      <h3>หมวดหมู่สินค้า</h3>
+      <ul>
+        <li><a href="#">เสื้อผ้า</a></li>
+        <li><a href="#">รองเท้า</a></li>
+        <li><a href="#">อาหาร</a></li>
+        <li><a href="#">อุปกรณ์ไอที</a></li>
+        <li><a href="#">อื่นๆ</a></li>
+      </ul>
+      <hr>
+      <h4>โปรโมชั่น</h4>
+      <div id="promo-slider">
+        <img src="https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=facearea&w=200&q=80" width="100%" alt="promo1">
+        <p style="margin:0;">🔥 ลด 50% สินค้าใหม่!</p>
+      </div>
+      <hr>
+      <button onclick="showChatbot()">💬 ถาม AI ช่วยเหลือ</button>
+    </aside>
+
+    <!-- Main Content: สินค้า + ฟีด -->
+    <main class="main">
+      <h2>สินค้าแนะนำ</h2>
+      <section class="product-grid" id="product-list">
+        <!-- สินค้าจะถูกสร้างจาก JS -->
+      </section>
+      <hr>
+      <h3>ฟีดข่าว / โพสต์</h3>
+      <div>
+        <div style="background:#eef; padding:10px; border-radius:6px; margin-bottom:8px;">
+          <b>ร้านค้าโพสต์:</b> โปรโมชั่นแรงวันนี้! สั่งซื้อได้เลย <span style="color:#e53935">#ลดราคา</span>
+        </div>
+        <div style="background:#efe; padding:10px; border-radius:6px;">
+          <b>สมาชิกรีวิว:</b> สินค้าดีมาก ส่งไว แนะนำค่ะ ⭐⭐⭐⭐⭐
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ตะกร้าสินค้า (popup) -->
+  <div id="cart-modal" style="display:none; position:fixed;top:0;left:0;width:100vw;height:100vh;background:rgba(0,0,0,0.25);z-index:999;">
+    <div style="background:#fff;max-width:400px;margin:80px auto;padding:24px;border-radius:14px;position:relative;">
+      <h3>ตะกร้าสินค้า</h3>
+      <ul id="cart-items"></ul>
+      <p id="cart-total"></p>
+      <button onclick="checkout()">ชำระเงิน</button>
+      <button style="position:absolute;top:8px;right:8px;" onclick="toggleCart()">❌</button>
+    </div>
+  </div>
+
+  <!-- AI Chatbot -->
+  <div class="chatbot">
+    <button onclick="showChatbot()" style="border-radius:50%;width:50px;height:50px;font-size:22px;">🤖</button>
+    <div class="chatbot-box" id="chatbot-box">
+      <h4 style="margin:10px;">AI ช่วยเหลือ</h4>
+      <div id="chat-history" style="height:250px;overflow-y:auto;background:#fafafa;border-radius:8px;padding:8px;margin-bottom:8px;"></div>
+      <input id="chat-input" type="text" placeholder="พิมพ์คำถาม..." style="width:80%;">
+      <button onclick="sendChat()">ส่ง</button>
+      <button onclick="hideChatbot()" style="float:right;">ปิด</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Facebook Shop Clone. ติดต่อ: 02-xxx-xxxx | Email: shop@example.com</p>
+    <small>ระบบนี้สร้างเพื่อการสาธิตเท่านั้น</small>
+  </footer>
+
+  <!-- JavaScript: สินค้า, ตะกร้า, แชท, โปรโม -->
+  <script>
+    // สร้างสินค้าอัตโนมัติจาก array
+    const products = [
+      {id:1, name:"เสื้อยืดลายแมว", price:250, img:"https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=facearea&w=400&q=80"},
+      {id:2, name:"รองเท้าผ้าใบ", price:990, img:"https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=facearea&w=400&q=80"},
+      {id:3, name:"สมาร์ทวอทช์", price:1450, img:"https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=facearea&w=400&q=80"},
+      {id:4, name:"ขนมขบเคี้ยว", price:35, img:"https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=facearea&w=400&q=80"},
+    ];
+    let cart = JSON.parse(localStorage.getItem('cart')||'[]');
+    let notifCount = 2;
+
+    function renderProducts() {
+      const list = document.getElementById('product-list');
+      list.innerHTML = products.map(p=>`
+        <div class="product">
+          <img src="${p.img}" loading="lazy" alt="${p.name}">
+          <h4>${p.name}</h4>
+          <p>ราคา: ${p.price} บาท</p>
+          <button onclick="addToCart(${p.id})">หยิบใส่ตะกร้า</button>
+          <button onclick="showProductDetail(${p.id})">ดูรายละเอียด</button>
+        </div>
+      `).join('');
+    }
+    function addToCart(id) {
+      const found = cart.find(item=>item.id===id);
+      if (found) found.qty++;
+      else cart.push({id, qty:1});
+      notifCount++;
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCartBadge();
+      alert('เพิ่มสินค้าลงตะกร้าแล้ว!');
+    }
+    function renderCartBadge() {
+      document.getElementById('cart-count').textContent = cart.reduce((s, i)=>s+i.qty, 0);
+      document.getElementById('notif-count').textContent = notifCount;
+    }
+    function toggleCart() {
+      const modal = document.getElementById('cart-modal');
+      if (modal.style.display==='none' || !modal.style.display) {
+        renderCart();
+        modal.style.display = 'block';
+      } else modal.style.display = 'none';
+    }
+    function renderCart() {
+      const ul = document.getElementById('cart-items');
+      if (!cart.length) ul.innerHTML = '<li>ไม่มีสินค้าในตะกร้า</li>';
+      else {
+        ul.innerHTML = cart.map(item=>{
+          const p = products.find(p=>p.id===item.id);
+          return `<li>${p.name} x ${item.qty} <button onclick="removeFromCart(${item.id})">ลบ</button></li>`;
+        }).join('');
+      }
+      const total = cart.reduce((s, i)=>s+(products.find(p=>p.id===i.id).price*i.qty), 0);
+      document.getElementById('cart-total').textContent = `รวม: ${total} บาท`;
+    }
+    function removeFromCart(id) {
+      cart = cart.filter(item=>item.id!==id);
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+      renderCartBadge();
+    }
+    function checkout() {
+      alert('ระบบชำระเงิน: (Mock) เลือก โอน/QR/เงินสด');
+      cart = [];
+      localStorage.setItem('cart', JSON.stringify(cart));
+      renderCart();
+      renderCartBadge();
+      toggleCart();
+    }
+    function showProductDetail(id) {
+      const p = products.find(p=>p.id===id);
+      alert(`รายละเอียดสินค้า\n${p.name}\nราคา: ${p.price} บาท\n\nคุณสมบัติ: ...\n\n[แสดงภาพหลายมุมมอง/วิดิโอได้จริงในระบบเต็ม]`);
+    }
+
+    // Chatbot Popup
+    function showChatbot() {
+      document.getElementById('chatbot-box').classList.add('show');
+    }
+    function hideChatbot() {
+      document.getElementById('chatbot-box').classList.remove('show');
+    }
+    function sendChat() {
+      const input = document.getElementById('chat-input');
+      const msg = input.value.trim();
+      if (!msg) return;
+      const history = document.getElementById('chat-history');
+      const userMsg = `<div><b>คุณ:</b> ${msg}</div>`;
+      const botMsg = `<div><b>AI:</b> (${msg.length<10?'ขอบคุณที่สอบถามค่ะ':'กำลังหาคำตอบให้ค่ะ...'})</div>`;
+      history.innerHTML += userMsg + botMsg;
+      input.value = '';
+      history.scrollTop = history.scrollHeight;
+    }
+
+    // โปรโมชั่นวนภาพ
+    let promoIdx = 0;
+    const promoImgs = [
+      {img:"https://images.unsplash.com/photo-1519125323398-675f0ddb6308?auto=format&fit=facearea&w=200&q=80", txt:"🔥 ลด 50% สินค้าใหม่!"},
+      {img:"https://images.unsplash.com/photo-1526178613658-3b642e9b1f4c?auto=format&fit=facearea&w=200&q=80", txt:"🎁 โปรรับปีใหม่ ซื้อ 1 แถม 1"},
+      {img:"https://images.unsplash.com/photo-1482062364825-616fd23b8fc1?auto=format&fit=facearea&w=200&q=80", txt:"🚚 ส่งฟรีทุกออเดอร์!"},
+    ];
+    function rotatePromo() {
+      promoIdx=(promoIdx+1)%promoImgs.length;
+      const promo = document.getElementById('promo-slider');
+      promo.innerHTML = `<img src="${promoImgs[promoIdx].img}" width="100%" alt="promo">
+        <p style="margin:0;">${promoImgs[promoIdx].txt}</p>`;
+    }
+    setInterval(rotatePromo, 4000);
+
+    // onLoad
+    renderProducts();
+    renderCartBadge();
+  </script>
+</body>
+</html>

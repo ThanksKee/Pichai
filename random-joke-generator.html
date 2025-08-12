@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Random Joke Generator</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body { font-family: Arial, sans-serif; background: #f7f7fc; margin: 0; padding: 0;}
+    .container {
+      max-width: 420px;
+      margin: 60px auto;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px #0002;
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+    h1 { color: #2949a5; margin-bottom: 1rem;}
+    #joke {
+      font-size: 1.2rem;
+      margin: 1.2rem 0 2rem 0;
+      color: #222;
+      min-height: 60px;
+    }
+    button {
+      padding: 10px 40px;
+      background: #2949a5;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: #182a56;}
+    .api-credit { font-size: 0.92rem; color: #666; margin-top: 2rem;}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>😂 Random Joke Generator</h1>
+    <div id="joke">Click the button to get a joke!</div>
+    <button onclick="getJoke()">Get Random Joke</button>
+    <div class="api-credit">
+      Powered by <a href="https://official-joke-api.appspot.com/" target="_blank">Official Joke API</a>
+    </div>
+  </div>
+  <script>
+    async function getJoke() {
+      const jokeDiv = document.getElementById('joke');
+      jokeDiv.textContent = 'Loading...';
+      try {
+        const res = await fetch('https://official-joke-api.appspot.com/jokes/random');
+        if (!res.ok) throw new Error('API error');
+        const joke = await res.json();
+        jokeDiv.innerHTML = `<b>${joke.setup}</b><br>${joke.punchline}`;
+      } catch (err) {
+        jokeDiv.textContent = 'Sorry, could not load a joke.';
+      }
+    }
+  </script>
+</body>
+</html>
